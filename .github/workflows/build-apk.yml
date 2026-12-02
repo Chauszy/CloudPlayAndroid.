@@ -1,0 +1,41 @@
+
+name: Build CLOUD PLAY APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'CLOUD_PLAY_Android_Project.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project
+        run: unzip -q CLOUD_PLAY_Android_Project.zip -d .
+
+      - name: Build APK
+        run: gradle -p CloudPlayAndroid assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CLOUD-PLAY-APK
+          path: CloudPlayAndroid/app/build/outputs/apk/debug/app-debug.apk
+          
